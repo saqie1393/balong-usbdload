@@ -2,20 +2,6 @@
 
 **Please read "getting help" section carefully before asking any questions!**
 
-## Russian section
-
-Утилита для аварийной USB-загрузки модемов на чипсете Balong V2R7, V7R11 и V7R22.
-Позволяет загрузить внешний загрузчик-прошивальщик (usbloader) через аварийный USB-serial порт загрузки, создаваемый модемом при повреждении прошивки или замыкании на землю контакта аварийной загрузки на плате модема.
-
-Многие загрузчики могут быть автоматически пропатчены данной утилитой в процессе загрузки. Патч необходим потому, что оригинальный usbloader стирает всю флеш-память в процессе загрузки, включая уникальные данные, хранящиеся в NVRAM.
-
-**Эта утилита может вывести ваше устройство из строя!**  
-Используйте ее, только если осознаете все риски и последствия. В случае каких-либо возникших проблем, не ждите помощи, рассчитывайте только на свои собственные силы.
-
-Пожалуйста, воздержитесь от любых вопросов, не касающихся программы напрямую, в том числе и о вопросах о файлах-загрузчиках. У нас их нет. Нет, мы не знаем, где их взять.
-
-## English section
-
 ### About
 
 Balong-usbdload is an emergency USB boot loader utility for Huawei LTE modems and routers with Balong V2R7, V7R11 and V7R22 chipsets.  
@@ -36,9 +22,15 @@ Original Huawei USB loaders erase NAND flash when loaded.  usblsafe.bin "safe" l
 
 This repository contains "loader-patch" automatic patcher to convert usbloader.bin to usblsafe.bin. Moreover, balong-usbdload would patch "unsafe" usb loaders automatically, and if it failed to do so, won't allow you to load unpatched loaders without `-c` flag to prevent flash erasure.
 
+### Tool18 for Windows x64
+
+Open [Tool18.cmd](Tool18/Tool18.cmd) from the Tool18 folder for an English menu to inspect, extract, and replace partition tables or check and patch a local loader file.
+
+To compile your own copy on GitHub, open **Actions → Build Tool18 for Windows → Run workflow**. After the Windows job passes, download **Tool18-Windows-x64** from the run’s artifacts and extract the ZIP. The same job runs on pull requests and pushes to `master`.
+
 ### English user interface
 
-The language of these utilities is Russian. I am not going to translate it into English. Use machine translation if needed.
+The standalone `ptable-list`, `ptable-injector`, and `loader-patch` utilities display their output and errors in English. The USB boot utility still contains Russian text.
 
 ### Getting help
 

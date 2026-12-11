@@ -399,20 +399,20 @@ printf("\n Порт для Windows 32bit  (c) rust3028, 2016");
 
 
 if (optind>=argc) {
-    printf("\n - Не указано имя файла для загрузки\n");
+    printf("\n - No input file specified.\n");
     return;
 }  
 
 ldr=fopen(argv[optind],"rb");
 if (ldr == 0) {
-  printf("\n Ошибка открытия %s",argv[optind]);
+  printf("\n Could not open %s",argv[optind]);
   return;
 }
 
 // Прверяем сигнатуру usloader
 fread(&i,1,4,ldr);
 if (i != 0x20000) {
-  printf("\n Файл %s не является загрузчиком usbloader\n",argv[optind]);
+  printf("\n %s is not a USB loader file.\n",argv[optind]);
   return;
 }  
 
@@ -434,7 +434,7 @@ for(bl=0;bl<2;bl++) {
   fseek(ldr,blk[bl].offset,SEEK_SET);
   res=fread(blk[bl].pbuf,1,blk[bl].size,ldr);
   if (res != blk[bl].size) {
-      printf("\n Неожиданный конец файла: прочитано %i ожидалось %i\n",res,blk[bl].size);
+      printf("\n Unexpected end of file. Read %i bytes, expected %i.\n",res,blk[bl].size);
       return;
   }
   if (bl == 0) continue; // для raminit более ничего делать не надо
@@ -462,17 +462,17 @@ for(bl=0;bl<2;bl++) {
   if (tflag) {
     pt=fopen(ptfile,"rb");
     if (pt == 0) { 
-      printf("\n Не найден файл %s - замена таблицы разделов невозможна\n",ptfile);
+      printf("\n Could not find %s. Cannot replace the partition table.\n",ptfile);
       return;
     }  
     fread(ptbuf,1,2048,pt);
     fclose(pt);
     if (memcmp(headmagic,ptbuf,sizeof(headmagic)) != 0) {
-      printf("\n Файл %s не явлется таблицей разделов\n",ptfile);
+      printf("\n %s is not a partition table file.\n",ptfile);
       return;
     }  
     if (ptoff == 0) {
-          printf("\n В загрузчике не найдена таблица разделов - замена невозможна");
+          printf("\n No partition table found in the loader. Cannot replace it.");
 	  return;
     }
     memcpy(blk[bl].pbuf+ptoff,ptbuf,2048);
