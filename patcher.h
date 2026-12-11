@@ -1,20 +1,20 @@
 
-// Структура, описывающая сигнатуру и положение патча
+// Patch signature and location
 struct defpatch {
- const char* sig; // сигнатрура
- uint32_t sigsize; // длина сигнатуры
- int32_t poffset;  // смещение до точки патча от конца сигнатуры
+ const char* sig; // signature
+ uint32_t sigsize; // signature length
+ int32_t poffset;  // offset from the end of the signature to the patch location
 };
 
 
 
 //***********************************************************************
-//* Поиск сигнатуры и наложение патча
+//* Find the signature and apply the patch
 //***********************************************************************
 uint32_t patch(struct defpatch fp, uint8_t* buf, uint32_t fsize, uint32_t ptype);
 
 //****************************************************
-//* Процедуры патча под разные чипсеты и задачи
+//* Patch routines for different chipsets and operations
 //****************************************************
 
 uint32_t pv7r22 (uint8_t* buf, uint32_t fsize);

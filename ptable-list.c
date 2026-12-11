@@ -1,52 +1,32 @@
-//   Программа для замены таблицы разделов в загрузчике usbloader
-// 
-// 
-#include <stdio.h>
 #include <stdint.h>
-
-#ifndef WIN32
-//%%%%
-#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
-#include <unistd.h>
-#else
-//%%%%
-#include <windows.h>
-#include "getopt.h"
-#include "printf.h"
-#endif
 
 #include "parts.h"
 
-  
-//############################################################################################################3
+int main(int argc, char *argv[])
+{
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <partition-table-file>\n", argv[0]);
+        return 1;
+    }
 
-void main(int argc, char* argv[]) {
-  
-  
+    FILE *input = fopen(argv[1], "rb");
+    if (input == NULL) {
+        perror(argv[1]);
+        return 1;
+    }
 
-struct ptable_t ptable;
-FILE* in;
+    struct ptable_t table;
+    size_t size = fread(&table, 1, sizeof(table), input);
+    fclose(input);
 
-if (argc != 2) {
-    printf("\n - Не указано имя файла с таблицей разделов\n");
-    return;
-}  
+    if (size != sizeof(table) ||
+        memcmp(table.head, "pTableHead", sizeof("pTableHead")) != 0) {
+        fprintf(stderr, "Invalid or incomplete partition table: %s\n", argv[1]);
+        return 1;
+    }
 
-in=fopen(argv[optind],"r+b");
-if (in == 0) {
-  printf("\n Ошибка открытия файла %s\n",argv[optind]);
-  return;
-}
-
- 
-// читаем текущую таблицу
-fread(&ptable,sizeof(ptable),1,in);
-
-if (strncmp(ptable.head, "pTableHead", 16) != 0) {
-  printf("\n Файл не является таблицей разделов\n");
-  return ;
-}
-  
-show_map(ptable);
+    show_map(table);
+    return 0;
 }

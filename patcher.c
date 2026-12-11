@@ -4,21 +4,21 @@
 #include <stdlib.h>
 
 //***********************************************************************
-//* Поиск сигнатуры и наложение патча
+//* Find the signature and apply the patch
 //*
-//* ptype=0 - nop-патч
-//* ptype=1 - br-патч
+//* ptype=0 - no-op patch
+//* ptype=1 - branch patch
 //***********************************************************************
 uint32_t patch(struct defpatch fp, uint8_t* buf, uint32_t fsize, uint32_t ptype) {
 
-// накладываемый патч - mov r0,#0
+// instruction written by the patch - mov r0,#0
 const char nop0[4]={0, 0, 0xa0, 0xe3};   
 uint32_t i;
 uint8_t c;
 
 for(i=8;i<(fsize-60);i+=4) {
   if (memcmp(buf+i,fp.sig, fp.sigsize) == 0) {
-    // найдена сигнатура - накладываем патч и уходим
+    // Signature found. Apply the patch and return.
     switch (ptype) {
       case 0:
         memcpy(buf+i+fp.sigsize+fp.poffset,nop0,4);
@@ -35,12 +35,12 @@ for(i=8;i<(fsize-60);i+=4) {
     }
   }
 }
-// сигнатрура не найдена
+// Signature not found
 return 0;
 }
 
 //**********************************************
-// Описатели патчей
+// Patch definitions
 //**********************************************
 
 const char sigburn_v7r22[]={
@@ -85,7 +85,7 @@ struct defpatch patch_erasebad={sigbad, sizeof(sigbad), 0};
    
 
 //****************************************************
-//* Процедуры патча под разные чипсеты и задачи
+//* Patch routines for different chipsets and operations
 //****************************************************
 
 uint32_t pv7r2 (uint8_t* buf, uint32_t fsize) { return patch(patch_v7r2, buf, fsize,0); }

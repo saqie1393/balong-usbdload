@@ -1,4 +1,4 @@
-//   Программа для замены таблицы разделов в загрузчике usbloader
+//   Replace the partition table in a USB loader
 // 
 // 
 #include <stdio.h>
@@ -21,12 +21,12 @@
   
 //############################################################################################################3
 
-void main(int argc, char* argv[]) {
+int main(int argc, char* argv[]) {
   
   
 int opt;  
 int mflag=0;
-char ptfile[100];
+const char *ptfile = NULL;
 int rflag=0,xflag=0;
 
 uint32_t ptaddr;
@@ -40,15 +40,15 @@ while ((opt = getopt(argc, argv, "mr:hx")) != -1) {
   switch (opt) {
    case 'h': 
      
-printf("\n Утилита для замены таблицы разделов в загрузчиках usbloader\
+printf("\n USB loader partition table utility\
 \n\n\
-%s [ключи] <имя файла usbloader>\n\n\
- Допустимы следующие ключи:\n\n\
--m       - показать текущую карту разделов в usbloader\n\
--x       - извлечь текущую карту в файл ptable.bin\n\
--r <file>- заменить карту разделов на карту из указанного файла\n\
+%s [options] <USB loader file>\n\n\
+ Options:\n\n\
+-m       - display the current partition table\n\
+-x       - extract the current table to ptable.bin\n\
+-r <file>- replace the table with the one in the specified file\n\
 \n",argv[0]);
-    return;
+    return 0;
     
    case 'm':
     mflag=1;
@@ -60,35 +60,35 @@ printf("\n Утилита для замены таблицы разделов в
     
    case 'r':
      rflag=1;
-     strcpy (ptfile,optarg);
+     ptfile = optarg;
      break;
      
    case '?':
    case ':':  
-     return;
+     return 1;
   
   }  
 }  
 if (optind>=argc) {
-    printf("\n - Не указано имя файла загрузчика\n");
-    return;
+    printf("\n - No loader file specified\n");
+    return 1;
 }  
 
 ldr=fopen(argv[optind],"r+b");
 if (ldr == 0) {
-  printf("\n Ошибка открытия файла %s\n",argv[optind]);
-  return;
+  printf("\n Could not open file %s\n",argv[optind]);
+  return 1;
 }
 
  
-// Ищем таблицу разделов в файле загрузчика  
+// Find the partition table in the loader file
 
 ptaddr=find_ptable(ldr);
 if (ptaddr == 0) {
-  printf("\n Таблица разделов в загрузчике не найдена\n");
-  return ;
+  printf("\n Partition table not found in the loader\n");
+  return 1;
 }
-// читаем текущую таблицу
+// Read the current table
 fread(&ptable,sizeof(ptable),1,ldr);
 
 if (xflag) {
@@ -101,26 +101,27 @@ if (mflag) {
   show_map(ptable);
 }
 
-if (mflag | xflag) return;
+if (mflag | xflag) return 0;
 
   
 if (rflag) { 
   in=fopen(ptfile,"rb");
   if (in == 0) {
-    printf("\n Ошибка открытия файла %s",ptfile);
-    return;
+    printf("\n Could not open file %s",ptfile);
+    return 1;
   }
   fread(&ptable,sizeof(ptable),1,in);
   fclose(in);
   
-  // проверяем файл
+  // Validate the file
   if (memcmp(ptable.head,headmagic,16) != 0) {
-    printf("\n Входной файл не является таблицей разделов\n");
-    return;
+    printf("\n The input file is not a partition table\n");
+    return 1;
   }
   fseek(ldr,ptaddr,SEEK_SET);
   fwrite(&ptable,sizeof(ptable),1,ldr);
   fclose(ldr);
   
 }  
+return 0;
 }
