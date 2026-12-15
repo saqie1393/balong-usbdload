@@ -33,12 +33,12 @@ jobs:
       
       # --- Koshish: balong-usbdload compile ---
       # Note: Is step ke fail hone ki sambhavna bahut zyada hai, kyunki source code Windows ke liye compatible nahi hai
-      - name: Attempt to compile balong-usbdload (likely to fail)
-        continue-on-error: true   # Fail hone par bhi workflow na ruke
+      - name: Compile balong-usbdload
         run: |
-          cc=(python -m ziglang cc -target x86_64-windows-gnu -std=c11 -O2)
-          # Windows headers aur getopt shamil karne ki koshish
-          "${cc[@]}" -Iwinbuild/shared balong-usbdload.c exploit.c parts.c patcher.c winbuild/shared/getopt.c -o dist/balong-usbdload.exe 2>&1 || echo "balong-usbdload compile failed as expected"
+          # -DWIN32 selects the Windows code path; link setupapi (port auto-detect)
+          # and ws2_32 (htonl). int main + MSVC-only printf shim make this build cleanly.
+          cc=(python -m ziglang cc -target x86_64-windows-gnu -std=c11 -O2 -DWIN32)
+          "${cc[@]}" -Iwinbuild/shared balong-usbdload.c exploit.c parts.c patcher.c winbuild/shared/getopt.c -lsetupapi -lws2_32 -o dist/balong-usbdload.exe
       
       - name: Test English output on Windows
         shell: python

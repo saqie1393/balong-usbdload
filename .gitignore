@@ -1,0 +1,10 @@
+# build artifacts
+*.o
+/balong-usbdload
+/ptable-injector
+/loader-patch
+/ptable-list
+dist/
+winbuild/Debug/
+winbuild/x64/
+*.user
