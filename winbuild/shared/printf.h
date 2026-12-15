@@ -1,3 +1,7 @@
+// MSVC console shim: re-encode UTF-8 output to the OEM code page.
+// Only MSVC needs (and allows) this static override of printf; under
+// MinGW/clang the standard printf is used directly.
+#ifdef _MSC_VER
 static int printf(const char* format, ...)
 {
     static char ostr[2048];
@@ -11,3 +15,4 @@ static int printf(const char* format, ...)
     WideCharToMultiByte(CP_OEMCP, 0, wstr, -1, ostr, 2048, NULL, NULL);
     return printf_s("%s", ostr);
 }
+#endif
